@@ -351,3 +351,7 @@ fpga/.Xil/
 .vscode/
 .metals/
 .bloop
+
+# tools
+tools/mill
+tools/out/
