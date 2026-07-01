@@ -84,9 +84,18 @@ object TopMain extends App {
   var exe_args = newArgs.filter{
     value => value.forall(char => char!='=')
   }
-  (new ChiselStage).execute(newArgs, Seq(generator) ++ firtoolOptions
-    :+ CIRCTTargetAnnotation(CIRCTTarget.SystemVerilog)
-    :+ FirtoolOption("--disable-annotation-unknown")
-    :+ FirtoolOption("--default-layer-specialization=enable")
-  )
+  // hier_cov: when HIERCOV_EMIT_FIR is set, stop at CHIRRTL (.fir) so the
+  // out-of-tree hiercov-opt CIRCT pipeline can instrument it. Default path is
+  // unchanged (emit SystemVerilog).
+  if (sys.env.contains("HIERCOV_EMIT_FIR")) {
+    (new ChiselStage).execute(newArgs, Seq(generator) ++ firtoolOptions
+      :+ CIRCTTargetAnnotation(CIRCTTarget.CHIRRTL)
+    )
+  } else {
+    (new ChiselStage).execute(newArgs, Seq(generator) ++ firtoolOptions
+      :+ CIRCTTargetAnnotation(CIRCTTarget.SystemVerilog)
+      :+ FirtoolOption("--disable-annotation-unknown")
+      :+ FirtoolOption("--default-layer-specialization=enable")
+    )
+  }
 }
